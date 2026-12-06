@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --pp-bg: #0F1020;
+  --pp-panel: #181A32;
+  --pp-raised: #22254A;
+  --pp-border: #2F3363;
+  --pp-preview: #5B8CFF;
+  --pp-selected: #7C6CFF;
+  --pp-violet: #A76BFF;
+  --pp-live: #E154C7;
+  --pp-text: #EEF0FF;
+  --pp-muted: #9A9DC8;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--pp-bg);
+  color: var(--pp-text);
+  overflow-x: hidden;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom thin dark scrollbars for studio panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0F1020;
+}
+::-webkit-scrollbar-thumb {
+  background: #2F3363;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5B8CFF;
+}
+
+@keyframes pp-soft-sweep {
+  0% {
+    mask-position: 100% 0;
+    -webkit-mask-position: 100% 0;
+  }
+  100% {
+    mask-position: 0% 0;
+    -webkit-mask-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
