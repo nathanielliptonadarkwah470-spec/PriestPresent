@@ -24,7 +24,9 @@ import {
   Upload,
   Lock,
   Unlock,
+  FolderOpen,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import type {
   BackgroundConfig,
   BibleTranslation,
@@ -51,6 +53,8 @@ import { SlideCanvas } from './SlideCanvas';
 import { LibraryInspectorPanel, type LibraryTab } from './LibraryInspectorPanel';
 import { SlideLayoutDesigner } from './SlideLayoutDesigner';
 import { BibleSetupModal } from './BibleSetupModal';
+import { GoogleDriveModal } from './GoogleDriveModal';
+import type { DriveCategoryFilter } from '../utils/googleDrive';
 import { countRevealUnits } from '../utils/revealEngine';
 
 const DEFAULT_WORKSPACE_LAYOUT: WorkspaceLayout = {
@@ -67,6 +71,9 @@ interface ControlConsoleProps {
   syncStatus: SyncConnectionStatus;
   translations: BibleTranslation[];
   apiConfig: { provider: 'none' | 'esv' | 'apibible'; apiKey: string; bibleId: string };
+  googleUser: User | null;
+  googleNeedsAuth: boolean;
+  onGoogleAuthChange: (user: User | null, needsAuth: boolean) => void;
   onPatchRoom: (patch: Partial<PresentationRoomState>) => void;
   onChangeRoomId: (newRoomId: string) => void;
   onImportTranslation: (t: BibleTranslation) => void;
@@ -81,6 +88,9 @@ export function ControlConsole({
   syncStatus,
   translations,
   apiConfig,
+  googleUser,
+  googleNeedsAuth,
+  onGoogleAuthChange,
   onPatchRoom,
   onChangeRoomId,
   onImportTranslation,
@@ -92,6 +102,7 @@ export function ControlConsole({
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('scripture');
   const [showDesigner, setShowDesigner] = useState(false);
   const [showBibleSetup, setShowBibleSetup] = useState(false);
+  const [driveModalFilter, setDriveModalFilter] = useState<DriveCategoryFilter | null>(null);
   const [showPanelMenu, setShowPanelMenu] = useState(false);
   const [editingSlideInline, setEditingSlideInline] = useState(false);
   const [transientPreview, setTransientPreview] = useState<{
@@ -696,6 +707,21 @@ export function ControlConsole({
 
           <button
             type="button"
+            onClick={() => setDriveModalFilter('all')}
+            className="inline-flex items-center gap-1.5 hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0"
+          >
+            <FolderOpen className="w-3.5 h-3.5 text-[#5B8CFF]" />
+            <span>Google Drive</span>
+            {!googleNeedsAuth && googleUser && (
+              <span
+                aria-label="Google Drive connected"
+                className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+              />
+            )}
+          </button>
+
+          <button
+            type="button"
             aria-pressed={roomState.volunteerLocked}
             onClick={() =>
               onPatchRoom({ volunteerLocked: !roomState.volunteerLocked })
@@ -1115,7 +1141,7 @@ export function ControlConsole({
                             clearAll: false,
                             blankText: false,
                           }}
-                          animateBackground={!showDesigner && !showBibleSetup}
+                          animateBackground={!showDesigner && !showBibleSetup && !driveModalFilter}
                           testId="preview-stage-canvas"
                         />
                       </div>
@@ -1164,7 +1190,7 @@ export function ControlConsole({
                           stageTimer={roomState.stageTimer}
                           transition={roomState.transition}
                           liveRevealedCount={roomState.liveRevealedCount}
-                          animateBackground={!showDesigner && !showBibleSetup}
+                          animateBackground={!showDesigner && !showBibleSetup && !driveModalFilter}
                           testId="live-stage-canvas"
                         />
                       </div>
@@ -1483,6 +1509,7 @@ export function ControlConsole({
                       onPatchRoom({ transition })
                     }
                     onOpenBibleSetup={() => setShowBibleSetup(true)}
+                    onOpenGoogleDrive={(filter) => setDriveModalFilter(filter)}
                   />
                 </div>
               )}
@@ -1536,6 +1563,26 @@ export function ControlConsole({
           onRemoveTranslation={onRemoveTranslation}
           onSaveApiConfig={onSaveApiConfig}
           onClose={() => setShowBibleSetup(false)}
+        />
+      )}
+
+      {driveModalFilter !== null && (
+        <GoogleDriveModal
+          roomState={roomState}
+          user={googleUser}
+          needsAuth={googleNeedsAuth}
+          initialFilter={driveModalFilter}
+          onAuthChange={onGoogleAuthChange}
+          onLoadServiceSnapshot={(patch) => onPatchRoom(patch)}
+          onImportSongs={(importedSongs) => {
+            const byId = new Map(roomState.songs.map((s) => [s.id, s]));
+            importedSongs.forEach((s) => byId.set(s.id, s));
+            onPatchRoom({ songs: Array.from(byId.values()) });
+          }}
+          onAddCustomBackground={(bg) =>
+            onPatchRoom({ backgrounds: [bg, ...roomState.backgrounds] })
+          }
+          onClose={() => setDriveModalFilter(null)}
         />
       )}
     </div>

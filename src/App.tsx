@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { createInitialRoomState } from './data/defaultData';
 import { BUILTIN_TRANSLATIONS } from './data/offlineBibles';
 import type {
@@ -14,6 +15,7 @@ import {
   RoomSyncClient,
   type SyncConnectionStatus,
 } from './utils/syncEngine';
+import { initAuth } from './utils/googleAuth';
 import { ControlConsole } from './components/ControlConsole';
 import { OutputView } from './components/OutputView';
 import { StageView } from './components/StageView';
@@ -51,6 +53,8 @@ export default function App() {
     serviceTitle: string;
     serviceItems: ServiceItem[];
   } | null>(null);
+  const [googleUser, setGoogleUser] = useState<User | null>(null);
+  const [googleNeedsAuth, setGoogleNeedsAuth] = useState(true);
 
   const [roomState, setRoomState] = useState<PresentationRoomState>(() => {
     const defaults = createInitialRoomState(initialParams.roomId);
@@ -116,6 +120,20 @@ export default function App() {
       void registerCustomFontInDom(f);
     });
   }, [roomState.customFonts]);
+
+  useEffect(() => {
+    const unsubscribe = initAuth(
+      (user) => {
+        setGoogleUser(user);
+        setGoogleNeedsAuth(false);
+      },
+      (user) => {
+        setGoogleUser(user);
+        setGoogleNeedsAuth(true);
+      }
+    );
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const labelMap: Record<ClientRole, string> = {
@@ -322,6 +340,12 @@ export default function App() {
         syncStatus={syncStatus}
         translations={translations}
         apiConfig={apiConfig}
+        googleUser={googleUser}
+        googleNeedsAuth={googleNeedsAuth}
+        onGoogleAuthChange={(user, needsAuth) => {
+          setGoogleUser(user);
+          setGoogleNeedsAuth(needsAuth);
+        }}
         onPatchRoom={handlePatchRoom}
         onChangeRoomId={handleChangeRoomId}
         onImportTranslation={handleImportTranslation}

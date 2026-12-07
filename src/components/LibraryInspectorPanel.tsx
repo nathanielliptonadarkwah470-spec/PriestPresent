@@ -15,6 +15,7 @@ import {
   ArrowDown,
   Edit3,
   Check,
+  FolderOpen,
 } from 'lucide-react';
 import type {
   BackgroundConfig,
@@ -78,6 +79,7 @@ interface LibraryInspectorPanelProps {
   onUpdateStageMessage: (msg: string) => void;
   onUpdateTransition: (transition: TransitionConfig) => void;
   onOpenBibleSetup: () => void;
+  onOpenGoogleDrive: (filter: 'all' | 'services' | 'songs' | 'media') => void;
 }
 
 export function LibraryInspectorPanel({
@@ -104,6 +106,7 @@ export function LibraryInspectorPanel({
   onUpdateStageMessage,
   onUpdateTransition,
   onOpenBibleSetup,
+  onOpenGoogleDrive,
 }: LibraryInspectorPanelProps) {
   // Scripture state
   const [scrQuery, setScrQuery] = useState('John 3:16-17');
@@ -922,16 +925,26 @@ export function LibraryInspectorPanel({
                   ))}
                 </div>
 
-                {/* Backup & ChordPro / SongSelect / OpenLyrics Import */}
-                <div className="flex items-center justify-between pt-2 border-t border-[#2F3363] text-xs gap-2">
-                  <button
-                    type="button"
-                    onClick={exportSongLibrary}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] text-[#EEF0FF]"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Export Backup</span>
-                  </button>
+                {/* Backup & ChordPro / SongSelect / OpenLyrics / Drive Import */}
+                <div className="flex flex-wrap items-center justify-between pt-2 border-t border-[#2F3363] text-xs gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={exportSongLibrary}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] text-[#EEF0FF]"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenGoogleDrive('songs')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] text-[#5B8CFF]"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5" />
+                      <span>Drive</span>
+                    </button>
+                  </div>
                   <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] text-[#EEF0FF] cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Import ChordPro / TXT / XML</span>
@@ -972,17 +985,27 @@ export function LibraryInspectorPanel({
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] border border-[#2F3363] text-[#EEF0FF] cursor-pointer">
-                <Upload className="w-3.5 h-3.5" />
-                <span>Upload Image / Looping Video</span>
-                <input
-                  type="file"
-                  accept="image/*,video/mp4,video/webm"
-                  onChange={handleUploadMediaFile}
-                  className="hidden"
-                />
-              </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] border border-[#2F3363] text-[#EEF0FF] cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload Image / Video</span>
+                  <input
+                    type="file"
+                    accept="image/*,video/mp4,video/webm"
+                    onChange={handleUploadMediaFile}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => onOpenGoogleDrive('media')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#22254A] hover:bg-[#2F3363] border border-[#2F3363] text-[#5B8CFF]"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  <span>From Google Drive</span>
+                </button>
+              </div>
               {uploadStatus && <span className="text-[#5B8CFF]">{uploadStatus}</span>}
             </div>
 
